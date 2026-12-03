@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { DetailsType } from '$lib/state/details.svelte';
+	import type { DetailsType } from '#lib/state/details.svelte.ts';
 	import Tag from './tag.svelte';
-	import DoujinData from '$lib/state/details.svelte';
+	import DoujinData from '#lib/state/details.svelte.ts';
 	import { goto } from '$app/navigation';
 	import Reading from './modal/reading.svelte';
 

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Container from '$lib/components/container.svelte';
-	import Loading from '$lib/components/modal/loading.svelte';
-	import input from '$lib/state/input.svelte';
-	import doujinData from '$lib/state/details.svelte';
+	import Container from '#lib/components/container.svelte';
+	import Loading from '#lib/components/modal/loading.svelte';
+	import input from '#lib/state/input.svelte.ts';
+	import doujinData from '#lib/state/details.svelte.ts';
 	import { fly } from 'svelte/transition';
-	import Result from '$lib/components/result.svelte';
-	import Backdrop from '$lib/components/modal/backdrop.svelte';
+	import Result from '#lib/components/result.svelte';
+	import Backdrop from '#lib/components/modal/backdrop.svelte';
 
 	let errorMessage = $state('');
 	let isErrorMessageEmpty = $derived(errorMessage.length == 0);
@@ -110,9 +110,10 @@
 					fill="none"
 					stroke-linecap="round"
 					stroke-linejoin="round"
-					><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"
-					></polygon></svg
 				>
+					<line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"
+					></polygon>
+				</svg>
 			</button>
 		</form>
 
@@ -130,8 +131,10 @@
 			<p class="text-xl">
 				Download the CLI for faster download from <a
 					href="https://github.com/devyuji/ndoujin-cli"
-					class="text-red-600">Github</a
-				>.
+					class="text-red-600"
+				>
+					Github
+				</a>.
 			</p>
 		</div>
 	</Container>

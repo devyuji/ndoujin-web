@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Footer from '$lib/components/footer.svelte';
-	import Navbar from '$lib/components/navbar.svelte';
+	import Footer from '#lib/components/footer.svelte';
+	import Navbar from '#lib/components/navbar.svelte';
 	import type { Snippet } from 'svelte';
-	import IndexedDB from '$lib/state/db.svelte';
+	import IndexedDB from '#lib/state/db.svelte.ts';
 	import '../app.css';
 
 	interface PropsType {

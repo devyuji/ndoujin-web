@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Backdrop from './backdrop.svelte';
-	import doujinData from '$lib/state/details.svelte.js';
-	import ImagePreview from '$lib/components/modal/imagePreview.svelte';
-	import Loading from '$lib/components/modal/loading.svelte';
-	import db from '$lib/state/db.svelte';
+	import doujinData from '#lib/state/details.svelte.js';
+	import ImagePreview from '#lib/components/modal/imagePreview.svelte';
+	import Loading from '#lib/components/modal/loading.svelte';
+	import db from '#lib/state/db.svelte.ts';
 
 	interface PropsType {
 		images: string[];

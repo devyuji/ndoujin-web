@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { pushState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import Container from '$lib/components/container.svelte';
-	import ImagePreview from '$lib/components/modal/imagePreview.svelte';
-	import Loading from '$lib/components/modal/loading.svelte';
-	import Reader from '$lib/components/reader.svelte';
-	import type { Setting } from '$lib/types/settings';
+	import Container from '#lib/components/container.svelte';
+	import ImagePreview from '#lib/components/modal/imagePreview.svelte';
+	import Loading from '#lib/components/modal/loading.svelte';
+	import Reader from '#lib/components/reader.svelte';
+	import type { Setting } from '#lib/types/settings.ts';
 	import jszip from 'jszip';
 	import { setContext } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
@@ -152,8 +152,10 @@
 	function openReading(index: number) {
 		imageIndex = index;
 
-		pushState('', {
-			readerModal: true
+		goto('', {
+			state: {
+				readerModal: true
+			}
 		});
 	}
 
@@ -237,7 +239,7 @@
 			>
 				<label
 					for="file-upload"
-					class={`w-full p-6 text-center grid place-items-center cursor-pointer ${showDropperZone ? 'h-50 bg-blue-500/50 ' : ''}`}
+					class={`w-full h-30 p-6 text-center grid place-items-center cursor-pointer ${showDropperZone ? 'h-50 bg-blue-500/50 ' : ''}`}
 				>
 					Drop CBZ file here, or click to upload.
 					<input
@@ -276,7 +278,7 @@
 				{/each}
 			</div>
 
-			<!--------------------------------- FAQ scroll to top  ----------------------------->
+			<!--------------------------------- FAB scroll to top  ----------------------------->
 			{#if showTopIndicator}
 				<div class="flex justify-center sticky bottom-10 z-5 pointer-events-none">
 					<button
@@ -294,8 +296,10 @@
 							stroke-width="2"
 							fill="none"
 							stroke-linecap="round"
-							stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg
+							stroke-linejoin="round"
 						>
+							<polyline points="18 15 12 9 6 15"></polyline>
+						</svg>
 					</button>
 				</div>
 			{/if}

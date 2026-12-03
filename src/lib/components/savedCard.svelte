@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { SavedType } from '$lib/state/db.svelte';
+	import type { SavedType } from '#lib/state/db.svelte.ts';
 	import Reading from './modal/reading.svelte';
-	import db from '$lib/state/db.svelte';
+	import db from '#lib/state/db.svelte.ts';
 	import { fly } from 'svelte/transition';
 
 	interface PropsType {
@@ -46,12 +46,13 @@
 				stroke-linecap="round"
 				stroke-linejoin="round"
 				class="css-i6dzq1"
-				><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle
+			>
+				<circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle
 					cx="5"
 					cy="12"
 					r="1"
-				></circle></svg
-			>
+				></circle>
+			</svg>
 		</button>
 		{#if isMenuOpen}
 			<div

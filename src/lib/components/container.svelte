@@ -10,6 +10,6 @@
 	let { children, class: className }: PropsType = $props();
 </script>
 
-<div class={twMerge(`md:max-w-200 p-6 w-full ${className}`)}>
+<div class={twMerge(`xl:w-300 p-6 w-full ${className}`)}>
 	{@render children()}
 </div>

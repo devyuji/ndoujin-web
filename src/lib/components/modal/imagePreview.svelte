@@ -1,6 +1,6 @@
 <script lang="ts">
 	interface PropsType {
-		image: string;
+		image: string | URL;
 		name?: string;
 	}
 
@@ -27,8 +27,8 @@
 	>
 		{#if errorMessage}
 			<div class="flex flex-col gap-2 items-center justify-center">
-				<button aria-label="retry" onclick={retry}
-					><svg
+				<button aria-label="retry" onclick={retry}>
+					<svg
 						viewBox="0 0 24 24"
 						width="24"
 						height="24"
@@ -37,12 +37,13 @@
 						fill="none"
 						stroke-linecap="round"
 						stroke-linejoin="round"
-						><polyline points="23 4 23 10 17 10"></polyline><path
+					>
+						<polyline points="23 4 23 10 17 10"></polyline><path
 							d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"
-						></path></svg
-					></button
-				>
-				<p class="text-center">{errorMessage}</p>
+						></path>
+					</svg>
+				</button>
+				<p class="text-center text-sm">{errorMessage}</p>
 			</div>
 		{:else}
 			<span>

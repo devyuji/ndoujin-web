@@ -122,7 +122,7 @@
 		position: absolute;
 		width: 100%;
 		height: 16px;
-		background-color: #e6e0e9;
+		background-color: oklch(27.8% 0.033 256.848);
 		border-radius: 8px;
 		overflow: hidden; /* Contains the ticks */
 	}

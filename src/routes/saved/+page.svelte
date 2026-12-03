@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Container from '$lib/components/container.svelte';
-	import SavedCard from '$lib/components/savedCard.svelte';
-	import db from '$lib/state/db.svelte';
+	import Container from '#lib/components/container.svelte';
+	import SavedCard from '#lib/components/savedCard.svelte';
+	import db from '#lib/state/db.svelte.ts';
 
 	let loading = $state(true);
 
