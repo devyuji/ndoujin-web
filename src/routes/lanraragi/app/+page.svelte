@@ -26,6 +26,19 @@
 
 	async function fetchFromLanraragi() {
 		try {
+			const status = await navigator.permissions.query({ name: 'local-network' });
+			console.log(status);
+
+			if (status.state === 'granted') {
+				console.log('permission granted');
+			} else {
+				console.log('permission not granted');
+				hasError = true;
+				loading = false;
+
+				return;
+			}
+
 			const url = new URL('/api/archives', config.baseUrl);
 
 			const options: RequestInit = {
