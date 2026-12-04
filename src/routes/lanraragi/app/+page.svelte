@@ -30,7 +30,8 @@
 
 			const options: RequestInit = {
 				method: 'GET',
-				headers: {}
+				headers: {},
+				targetAddressSpace: 'local'
 			};
 
 			const req = await fetch(url, options);

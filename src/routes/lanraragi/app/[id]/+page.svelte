@@ -49,7 +49,7 @@
 	async function getAllImage() {
 		const url = new URL(`/api/archives/${params.id}/files`, config.baseUrl);
 
-		const req = await fetch(url, { method: 'GET' });
+		const req = await fetch(url, { method: 'GET', targetAddressSpace: 'local' });
 		const res = await req.json();
 
 		images = res.pages;
