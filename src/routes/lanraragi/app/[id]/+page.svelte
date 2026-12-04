@@ -81,7 +81,16 @@
 
 			if (s.length > 1) {
 				if (s[0] === 'date_added') {
+					s[0] = 'date added';
 					s[1] = format(fromUnixTime(Number(s[1])), 'dd LLL yyyy');
+				}
+
+				if (map.has(s[0])) {
+					const g = map.get(s[0]);
+					g.push(s[1]);
+					map.set(s[0], g);
+
+					continue;
 				}
 
 				map.set(s[0], [s[1]]);
