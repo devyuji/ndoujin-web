@@ -35,6 +35,7 @@
 	"dependencies": {
 		"@tailwindcss/postcss": "^4.3.5",
 		"cheerio": "^1.2.0",
+		"date-fns": "^4.4.0",
 		"idb": "^8.0.4",
 		"jszip": "^3.10.2",
 		"sse.js": "^2.8.0",

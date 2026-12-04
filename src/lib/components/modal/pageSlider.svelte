@@ -24,16 +24,16 @@
 >
 	<div
 		transition:slide={{ axis: 'y', duration: 350, easing: backOut }}
-		class="bg-gray-darker p-4 rounded-t-xl w-9/10 sm:w-100 space-y-6"
+		class="bg-gray-darker p-4 h-3/10 flex flex-col items-center gap-4 rounded-t-xl w-9/10 sm:w-100 space-y-6"
 		onclick={(e) => e.stopPropagation()}
 		role="presentation"
 	>
-		<div class="flex justify-end w-full mb-2">
+		<div class="flex justify-end w-full">
 			<button type="button" aria-label="close" onclick={onClose}>
 				<svg
 					viewBox="0 0 24 24"
-					width="20"
-					height="20"
+					width="19"
+					height="19"
 					stroke="currentColor"
 					stroke-width="2"
 					fill="none"

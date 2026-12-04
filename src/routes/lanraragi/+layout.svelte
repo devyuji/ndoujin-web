@@ -20,8 +20,4 @@
 	<title>Lanraragi unofficial client - ndoujin</title>
 </svelte:head>
 
-<div class="text-center">
-	<p>Under construction</p>
-</div>
-
 {@render children()}
