@@ -41,6 +41,9 @@ self.addEventListener('fetch', (event) => {
 
 	async function respond() {
 		const url = new URL(event.request.url);
+
+		if (url.origin !== self.location.origin) return;
+
 		const cache = await caches.open(CACHE);
 
 		// `immutable`/`assets` can always be served from the cache
@@ -54,7 +57,7 @@ self.addEventListener('fetch', (event) => {
 
 		// for everything else, try the network first...
 		try {
-			const response = await fetch(event.request, { targetAddressSpace: 'local' });
+			const response = await fetch(event.request);
 
 			if (response.status === 200 && !response.headers.get('cache-control')?.includes('no-store')) {
 				// ...and cache responses in the background for next time....
