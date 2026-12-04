@@ -54,7 +54,7 @@ self.addEventListener('fetch', (event) => {
 
 		// for everything else, try the network first...
 		try {
-			const response = await fetch(event.request);
+			const response = await fetch(event.request, { targetAddressSpace: 'local' });
 
 			if (response.status === 200 && !response.headers.get('cache-control')?.includes('no-store')) {
 				// ...and cache responses in the background for next time....
