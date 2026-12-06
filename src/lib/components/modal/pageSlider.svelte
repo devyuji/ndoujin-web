@@ -24,7 +24,7 @@
 >
 	<div
 		transition:slide={{ axis: 'y', duration: 350, easing: backOut }}
-		class="bg-gray-darker p-4 h-3/10 flex flex-col items-center gap-4 rounded-t-xl w-9/10 sm:w-100 space-y-6"
+		class="bg-gray-darker p-4 h-2/10 flex flex-col items-center gap-4 rounded-t-xl w-9/10 sm:w-100 space-y-6"
 		onclick={(e) => e.stopPropagation()}
 		role="presentation"
 	>

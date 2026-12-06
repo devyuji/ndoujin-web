@@ -9,6 +9,8 @@
 	import { page } from '$app/state';
 	import { getContext } from 'svelte';
 	import { format, fromUnixTime } from 'date-fns';
+	import type { LocalRequestInit } from '#lib/types/fetch.js';
+	import { debounce } from '#lib/utils/debounce.js';
 
 	let { params } = $props();
 
@@ -18,7 +20,14 @@
 	let data = $state<ArchiveMetadata>();
 	let images = $state([]);
 
+	$inspect(data);
+
+	let start = 0;
+	let lastSyncPage = -1;
+
 	const config = getContext<LanraragiConfig>(lanraragiConfigKey);
+
+	const updateProgressDebounce = debounce(updateProgress, 1000);
 
 	$effect.pre(() => {
 		const url = new URL(`/api/archives/${params.id}/metadata`, config.baseUrl);
@@ -30,18 +39,54 @@
 				}
 
 				let res = await response.json();
-				console.log(res);
+
+				if (res.lastreadtime > 0) {
+					lastSyncPage = res.progress - 1;
+				}
+
 				data = res;
 			})
 			.catch((err) => {
-				hasError = true;
-
 				console.error(err);
+
+				hasError = true;
 			})
 			.finally(() => {
 				loading = false;
 			});
 	});
+
+	async function updateProgress(pageIndex: number) {
+		if (lastSyncPage === pageIndex) {
+			return;
+		}
+
+		const page = pageIndex + 1;
+
+		console.log(page);
+
+		const url = new URL(`/api/archives/${params.id}/progress/${page}`, config.baseUrl);
+
+		const options: LocalRequestInit = {
+			method: 'PUT',
+			headers: {},
+			targetAddressSpace: 'local'
+		};
+
+		const req = await fetch(url, options);
+
+		if (!req.ok) {
+			return;
+		}
+
+		const res = await req.json();
+		lastSyncPage = pageIndex;
+
+		data!.progress = res.page;
+		data!.lastreadtime = res.lastreadtime;
+
+		console.log(res);
+	}
 
 	function getImageLink(id: string) {
 		return new URL(`/api/archives/${id}/thumbnail`, config.baseUrl);
@@ -49,10 +94,6 @@
 
 	async function getAllImage() {
 		const url = new URL(`/api/archives/${params.id}/files`, config.baseUrl);
-
-		type LocalRequestInit = RequestInit & {
-			targetAddressSpace?: 'local' | 'loopback';
-		};
 
 		const option: LocalRequestInit = {
 			method: 'GET',
@@ -63,6 +104,10 @@
 		const res = await req.json();
 
 		images = res.pages;
+
+		if (data?.progress! > 0) {
+			start = data?.progress! - 1;
+		}
 
 		goto('', {
 			state: {
@@ -116,7 +161,7 @@
 			<Loading />
 		{:else if hasError}
 			<div>
-				<p>Something went wrong!</p>
+				<p class="text-center text-red-500">Something went wrong!</p>
 			</div>
 		{:else}
 			<div>
@@ -144,7 +189,7 @@
 			<div class="flex md:flex-row flex-col gap-4">
 				<div class="lg:h-120 lg:w-100 bg-zinc-800 lg:shrink-0 overflow-hidden rounded-2xl">
 					<img
-						src={getImageLink(data?.arcid!)}
+						src={getImageLink(data?.arcid!).href}
 						alt={data?.title}
 						class="size-full object-contain"
 					/>
@@ -173,13 +218,24 @@
 						{/each}
 					</div>
 
-					<button
-						type="button"
-						onclick={getAllImage}
-						class="bg-red-700 px-4 py-3 text-sm rounded-sm active:scale-98 transition-transform"
-					>
-						Read Chapter
-					</button>
+					<div class="flex items-center gap-2">
+						<button
+							type="button"
+							onclick={getAllImage}
+							class="bg-red-700 px-4 py-3 text-sm rounded-lg active:scale-98 transition-transform"
+						>
+							Read from start
+						</button>
+
+						{#if data?.lastreadtime && data.progress > 1 && !(data.progress === data.pagecount)}
+							<button
+								onclick={getAllImage}
+								class="px-4 py-3 rounded-lg bg-zinc-800 active:scale-98 transition-transform"
+							>
+								Continue reading from {data.progress}
+							</button>
+						{/if}
+					</div>
 				</div>
 			</div>
 		{/if}
@@ -187,5 +243,10 @@
 </main>
 
 {#if page.state.readerModal}
-	<Preview {images} />
+	<Preview
+		onClose={() => history.back()}
+		{start}
+		{images}
+		updateProgress={updateProgressDebounce}
+	/>
 {/if}

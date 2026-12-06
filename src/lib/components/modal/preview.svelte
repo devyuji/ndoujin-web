@@ -4,42 +4,29 @@
 	import ImagePreview from './imagePreview.svelte';
 	import { lanraragiConfigKey } from '#lib/state/lanraragiConfig.ts';
 	import type { LanraragiConfig } from '#lib/types/lanraragi.ts';
-	import Slider from '../slider.svelte';
-	import { fly, scale } from 'svelte/transition';
 	import PageSlider from './pageSlider.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 
 	interface Props {
 		images: string[];
+		start?: number;
+		updateProgress?: (page: number) => void;
+		onClose: () => void;
 	}
 
-	let { images }: Props = $props();
+	let { images, start = 0, updateProgress, onClose }: Props = $props();
 
 	let totalPage = $derived(images.length);
 
 	const config = getContext<LanraragiConfig>(lanraragiConfigKey);
 
-	let index = $state(0);
-	let showFloatingMenu = $state(false);
-	let showReadingModeOption = $state(false);
-	let showSlider = $state(false);
-
-	let floatingMenuTimeout: number | null = null;
-	let bodyEle: HTMLDivElement;
+	let index = $state(start);
 
 	$effect(() => {
-		const click = () => {
-			if (showReadingModeOption) showReadingModeOption = false;
-		};
-
-		setTimeout(() => {
-			bodyEle.addEventListener('click', click);
-		});
-
-		return () => {
-			bodyEle.removeEventListener('click', click);
-		};
+		if (updateProgress) {
+			updateProgress(index);
+		}
 	});
 
 	$effect(() => {
@@ -51,7 +38,7 @@
 	});
 
 	function close() {
-		history.back();
+		onClose();
 	}
 
 	function next() {
@@ -102,10 +89,7 @@
 
 <svelte:window onkeydown={keyPressed} />
 
-<div
-	bind:this={bodyEle}
-	class="fixed inset-0 z-10 size-full bg-stone-900 flex flex-col items-center"
->
+<div class="fixed inset-0 z-10 size-full bg-stone-900 flex flex-col items-center">
 	<Container class="relative h-full p-0 flex flex-col items-center justify-center">
 		<!-------------------------------- menu  ------------------------------------>
 		<div class="flex gap-2 items-center w-full p-2">

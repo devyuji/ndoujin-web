@@ -15,10 +15,16 @@
 	function submit(e: SubmitEvent) {
 		e.preventDefault();
 
-		localStorage.setItem('lanraragi-baseurl', inputValues.baseUrl);
-		localStorage.setItem('lanraragi-apikey', inputValues.apiKey);
+		let baseUrl = inputValues.baseUrl.trim();
+		let apiKey = inputValues.apiKey.trim();
 
-		window.location.href = '/lanraragi/app';
+		localStorage.setItem('lanraragi-baseurl', baseUrl);
+		localStorage.setItem('lanraragi-apikey', apiKey);
+
+		config.baseUrl = baseUrl;
+		config.apiKey = apiKey;
+
+		goto('/lanraragi/app');
 	}
 </script>
 

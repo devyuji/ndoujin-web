@@ -3,13 +3,14 @@
 	import ImagePreview from '#lib/components/modal/imagePreview.svelte';
 	import Loading from '#lib/components/modal/loading.svelte';
 	import { lanraragiConfigKey } from '#lib/state/lanraragiConfig.ts';
+	import type { LocalRequestInit } from '#lib/types/fetch.ts';
 	import type { ArchiveMetadata, LanraragiConfig } from '#lib/types/lanraragi.ts';
-	import { getContext } from 'svelte';
+	import { getContext, untrack } from 'svelte';
 
 	let loading = $state(true);
 	let hasError = $state(false);
 	let data = $state<ArchiveMetadata[]>([]);
-	let newAdded = $state<ArchiveMetadata[]>([]);
+	// let newAdded = $state<ArchiveMetadata[]>([]);
 	let inputValues = $state({
 		search: ''
 	});
@@ -20,16 +21,15 @@
 		if (!inputValues.search) {
 			fetchFromLanraragi();
 		} else {
-			console.log(inputValues.search);
+			searchDoujins();
 		}
 	});
 
 	async function fetchFromLanraragi() {
-		try {
-			type LocalRequestInit = RequestInit & {
-				targetAddressSpace?: 'local' | 'loopback';
-			};
+		if (untrack(() => !loading)) loading = true;
+		if (untrack(() => hasError)) hasError = false;
 
+		try {
 			const url = new URL('/api/archives', config.baseUrl);
 
 			const options: LocalRequestInit = {
@@ -51,10 +51,38 @@
 		}
 	}
 
-	function createDataStructure(value: ArchiveMetadata[]) {
-		value.sort((a, b) => {
-			return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' });
-		});
+	async function searchDoujins() {
+		try {
+			const url = new URL('/api/search', config.baseUrl);
+
+			url.searchParams.set('filter', `%${inputValues.search}`);
+			url.searchParams.set('sortby', 'title');
+
+			const options: LocalRequestInit = {
+				method: 'GET',
+				headers: {},
+				targetAddressSpace: 'local'
+			};
+
+			const req = await fetch(url, options);
+			const res = await req.json();
+
+			createDataStructure(res.data, false);
+		} catch (err) {
+			console.error(err);
+
+			hasError = true;
+		} finally {
+			loading = false;
+		}
+	}
+
+	function createDataStructure(value: ArchiveMetadata[], shouldSort: boolean = true) {
+		if (shouldSort) {
+			value.sort((a, b) => {
+				return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' });
+			});
+		}
 
 		data = value;
 	}
