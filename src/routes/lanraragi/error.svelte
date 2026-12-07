@@ -30,7 +30,7 @@
 		</svg>
 	</div>
 
-	<div class="space-y-6 w-2xl">
+	<div class="space-y-6 md:w-2xl">
 		<h2 class="text-4xl font-semibold">Can't reach your server</h2>
 
 		<p class="text-gray-400 font-medium">
@@ -67,7 +67,11 @@
 			Try again
 		</button>
 
-		<button type="button" onclick={() => goto('', { state: { showLanraragiConfig: true } })}>
+		<button
+			type="button"
+			class="text-sm"
+			onclick={() => goto('', { state: { showLanraragiConfig: true } })}
+		>
 			Change configure
 		</button>
 	</div>
