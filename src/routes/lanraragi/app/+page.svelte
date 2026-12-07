@@ -6,6 +6,7 @@
 	import type { LocalRequestInit } from '#lib/types/fetch.ts';
 	import type { ArchiveMetadata, LanraragiConfig } from '#lib/types/lanraragi.ts';
 	import { getContext, untrack } from 'svelte';
+	import Error from '../error.svelte';
 
 	let loading = $state(true);
 	let hasError = $state(false);
@@ -108,10 +109,7 @@
 		{#if loading}
 			<Loading />
 		{:else if hasError}
-			<div class="text-center">
-				<p class="text-red-600">Unable to connect to api.</p>
-				<button onclick={() => location.reload()} type="button">Retry</button>
-			</div>
+			<Error />
 		{:else}
 			<div class="space-y-10">
 				<form onsubmit={(e) => e.preventDefault()} class="flex flex-col gap-2">

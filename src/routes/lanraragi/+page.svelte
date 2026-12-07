@@ -249,7 +249,7 @@
 					<div class="flex flex-col gap-1">
 						<h3 class="text-base font-semibold">Turn on CORS</h3>
 						<p class="text-[15px] leading-relaxed text-gray-400">
-							Go to Admin settings, then Security, and turn on CORS.
+							Go to Admin settings, then Security, and turn on Enable CORS for the Client API
 						</p>
 					</div>
 				</div>

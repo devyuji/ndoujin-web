@@ -11,6 +11,7 @@
 	import { format, fromUnixTime } from 'date-fns';
 	import type { LocalRequestInit } from '#lib/types/fetch.js';
 	import { debounce } from '#lib/utils/debounce.js';
+	import Error from '../../error.svelte';
 
 	let { params } = $props();
 
@@ -187,9 +188,7 @@
 		{#if loading}
 			<Loading />
 		{:else if hasError}
-			<div>
-				<p class="text-center text-red-500">Something went wrong!</p>
-			</div>
+			<Error />
 		{:else}
 			<div>
 				<a

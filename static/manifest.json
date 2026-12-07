@@ -26,7 +26,7 @@
 			"purpose": "maskable"
 		}
 	],
-	"start_url": "/reader",
+	"start_url": "/lanraragi",
 	"display": "standalone",
 	"orientation": "portrait",
 	"theme_color": "#000000",

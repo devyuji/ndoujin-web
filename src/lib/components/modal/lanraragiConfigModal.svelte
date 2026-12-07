@@ -76,7 +76,7 @@
 
 			<label for="api">API</label>
 			<input
-				type="text"
+				type="password"
 				id="api"
 				bind:value={inputValues.apiKey}
 				class="p-4 rounded-lg text-sm bg-black outline-none text-gray-300 font-medium"
