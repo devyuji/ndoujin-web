@@ -94,7 +94,7 @@
 		class="active:scale-98 h-70 transition-transform flex flex-col"
 	>
 		<div class="object-cover mt-auto overflow-hidden">
-			<ImagePreview image={new URL(`/api/archives/${value.arcid}`, config.baseUrl)} />
+			<ImagePreview image={new URL(`/api/archives/${value.arcid}/thumbnail`, config.baseUrl)} />
 		</div>
 
 		<div class="h-2 mt-auto">
