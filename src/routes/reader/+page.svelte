@@ -9,6 +9,7 @@
 	import jszip from 'jszip';
 	import { setContext } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
+	import Preview from '#lib/components/modal/preview.svelte';
 
 	interface Image {
 		image: Blob;
@@ -309,5 +310,10 @@
 </main>
 
 {#if page.state.readerModal}
-	<Reader bind:settings bind:index={imageIndex} onClose={closeReading} />
+	<!-- <Reader bind:settings bind:index={imageIndex} onClose={closeReading} /> -->
+	<Preview
+		images={images.map((i) => URL.createObjectURL(i.image))}
+		start={imageIndex}
+		onClose={closeReading}
+	/>
 {/if}

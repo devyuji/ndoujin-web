@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getContext } from 'svelte';
+	import { getContext, tick } from 'svelte';
 	import Container from '../container.svelte';
 	import ImagePreview from './imagePreview.svelte';
 	import { lanraragiConfigKey } from '#lib/state/lanraragiConfig.ts';
@@ -17,12 +17,15 @@
 
 	let { images, start = 0, updateProgress, onClose }: Props = $props();
 
-	let totalPage = $derived(images.length);
-
 	const config = getContext<LanraragiConfig>(lanraragiConfigKey);
 
+	let totalPage = $derived(images.length);
+	const imageTracking: HTMLDivElement[] = $state(new Array(totalPage));
 	let index = $state(start);
 
+	const layout: any = 'horizontal';
+
+	// send page update
 	$effect(() => {
 		if (updateProgress) {
 			updateProgress(index);
@@ -35,6 +38,50 @@
 		return () => {
 			document.body.style.overflow = 'auto';
 		};
+	});
+
+	$effect(() => {
+		if (layout === 'horizontal') return;
+
+		tick().then(() => {
+			if (imageTracking[index]) {
+				imageTracking[index].scrollIntoView({
+					behavior: 'auto',
+					block: 'start',
+					inline: 'start'
+				});
+
+				console.log('scrolling into index:', index);
+			}
+		});
+	});
+
+	$effect(() => {
+		if (layout === 'horizontal') return;
+
+		let observation: IntersectionObserver;
+
+		tick().then(() => {
+			observation = new IntersectionObserver(
+				(e) => {
+					if (e[0].isIntersecting) {
+						let element = e[0].target;
+						let elementIndex = element.getAttribute('data-index');
+
+						if (elementIndex) {
+							index = Number.parseInt(elementIndex);
+						}
+					}
+				},
+				{
+					threshold: 0.3
+				}
+			);
+
+			for (let i = 0; i < images.length; i++) {
+				observation.observe(imageTracking[i]);
+			}
+		});
 	});
 
 	function close() {
@@ -86,6 +133,37 @@
 		});
 	}
 </script>
+
+{#snippet grid()}
+	{#each [images[index]] as image (index)}
+		<div class="relative">
+			<ImagePreview {image} name="" />
+
+			<div class="absolute inset-0 z-20 size-full grid grid-cols-2">
+				<button
+					tabindex="-1"
+					onclick={prev}
+					class="bg-transparent"
+					aria-label="previous"
+					type="button"
+				></button>
+
+				<button tabindex="-1" onclick={next} class="bg-transparent" aria-label="next" type="button"
+				></button>
+			</div>
+		</div>
+	{/each}
+{/snippet}
+
+{#snippet list(gap: number = 0)}
+	<div class="grid" style={`gap: ${gap}px`}>
+		{#each images as image, index (index)}
+			<div bind:this={imageTracking[index]} data-index={index} class="grid place-items-center">
+				<ImagePreview {image} />
+			</div>
+		{/each}
+	</div>
+{/snippet}
 
 <svelte:window onkeydown={keyPressed} />
 
@@ -175,34 +253,16 @@
 		</div>
 
 		<div class="relative grid h-full w-full overflow-y-auto">
-			{#each [images[index]] as image (index)}
-				<div class="relative">
-					<ImagePreview image={new URL(image, config.baseUrl)} name="" />
-
-					<div class="absolute inset-0 z-20 size-full grid grid-cols-2">
-						<button
-							tabindex="-1"
-							onclick={prev}
-							class="bg-transparent"
-							aria-label="previous"
-							type="button"
-						></button>
-
-						<button
-							tabindex="-1"
-							onclick={next}
-							class="bg-transparent"
-							aria-label="next"
-							type="button"
-						></button>
-					</div>
-				</div>
-			{/each}
+			{#if layout === 'vertical'}
+				{@render list()}
+			{:else}
+				{@render grid()}
+			{/if}
 		</div>
-
-		<!---------------- floating menu --------------->
-		{#if page.state.showPageSlider}
-			<PageSlider bind:index {totalPage} />
-		{/if}
 	</Container>
 </div>
+
+<!---------------- floating page slider --------------->
+{#if page.state.showPageSlider}
+	<PageSlider bind:index {totalPage} />
+{/if}

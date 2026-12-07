@@ -9,6 +9,7 @@ declare global {
 			readerModal?: boolean;
 			showSetting?: boolean;
 			showPageSlider?: boolean;
+			showLanraragiConfig?: boolean;
 		}
 		// interface Platform {}
 	}

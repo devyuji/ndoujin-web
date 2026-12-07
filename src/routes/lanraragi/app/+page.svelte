@@ -91,11 +91,12 @@
 {#snippet Card(value: ArchiveMetadata)}
 	<a
 		href={`/lanraragi/app/${value.arcid}`}
-		class="active:scale-98 h-full transition-transform flex flex-col"
+		class="active:scale-98 h-70 transition-transform flex flex-col"
 	>
-		<div class="object-cover mt-auto rounded-2xl overflow-hidden">
-			<ImagePreview image={`http://192.168.1.36:7003/api/archives/${value.arcid}/thumbnail`} />
+		<div class="object-cover mt-auto overflow-hidden">
+			<ImagePreview image={new URL(`/api/archives/${value.arcid}`, config.baseUrl)} />
 		</div>
+
 		<div class="h-2 mt-auto">
 			<p class="truncate text-sm text-left">{value.title}</p>
 		</div>
@@ -119,6 +120,7 @@
 						type="text"
 						id="search"
 						bind:value={inputValues.search}
+						autocapitalize="off"
 						class="p-4 text-sm bg-zinc-900 rounded-lg"
 					/>
 				</form>

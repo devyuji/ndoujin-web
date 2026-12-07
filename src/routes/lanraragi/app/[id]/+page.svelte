@@ -18,18 +18,20 @@
 	let hasError = $state(false);
 
 	let data = $state<ArchiveMetadata>();
-	let images = $state([]);
+	let images = $state<string[]>([]);
 
-	$inspect(data);
-
-	let start = 0;
+	let start = $state(0);
 	let lastSyncPage = -1;
 
 	const config = getContext<LanraragiConfig>(lanraragiConfigKey);
 
-	const updateProgressDebounce = debounce(updateProgress, 1000);
+	const updateProgressDebounce = debounce(updateProgress, 2000);
+
+	const completePercentage = $derived(((data?.progress! / data?.pagecount!) * 100).toFixed(2));
 
 	$effect.pre(() => {
+		console.log('fetching metadata...');
+
 		const url = new URL(`/api/archives/${params.id}/metadata`, config.baseUrl);
 
 		fetch(url, { method: 'GET' })
@@ -63,36 +65,52 @@
 
 		const page = pageIndex + 1;
 
-		console.log(page);
+		try {
+			const url = new URL(`/api/archives/${params.id}/progress/${page}`, config.baseUrl);
 
-		const url = new URL(`/api/archives/${params.id}/progress/${page}`, config.baseUrl);
+			const options: LocalRequestInit = {
+				method: 'PUT',
+				headers: {},
+				targetAddressSpace: 'local'
+			};
 
-		const options: LocalRequestInit = {
-			method: 'PUT',
-			headers: {},
-			targetAddressSpace: 'local'
-		};
+			const req = await fetch(url, options);
 
-		const req = await fetch(url, options);
+			if (!req.ok) {
+				return;
+			}
 
-		if (!req.ok) {
-			return;
+			const res = await req.json();
+			lastSyncPage = pageIndex;
+			start = pageIndex;
+
+			data!.progress = res.page;
+			data!.lastreadtime = res.lastreadtime;
+
+			console.log(res);
+		} catch (err) {
+			console.error(err);
 		}
-
-		const res = await req.json();
-		lastSyncPage = pageIndex;
-
-		data!.progress = res.page;
-		data!.lastreadtime = res.lastreadtime;
-
-		console.log(res);
 	}
 
 	function getImageLink(id: string) {
 		return new URL(`/api/archives/${id}/thumbnail`, config.baseUrl);
 	}
 
-	async function getAllImage() {
+	async function getAllImage(resume: boolean = false) {
+		if (images.length > 0) {
+			console.log('image is already present...');
+
+			if (!resume) start = 0;
+
+			goto('', {
+				state: {
+					readerModal: true
+				}
+			});
+			return;
+		}
+
 		const url = new URL(`/api/archives/${params.id}/files`, config.baseUrl);
 
 		const option: LocalRequestInit = {
@@ -103,9 +121,16 @@
 		const req = await fetch(url, option);
 		const res = await req.json();
 
-		images = res.pages;
+		let limage: string[] = [];
 
-		if (data?.progress! > 0) {
+		res.pages.forEach((i: string) => {
+			console.log(i);
+			limage.push(new URL(i, config.baseUrl).href);
+		});
+
+		images = limage;
+
+		if (resume && data?.progress! > 0) {
 			start = data?.progress! - 1;
 		}
 
@@ -149,9 +174,11 @@
 			map.set('tag', tag);
 		}
 
-		console.log(map);
-
 		return map;
+	}
+
+	function closePreviewModal() {
+		history.back();
 	}
 </script>
 
@@ -187,12 +214,19 @@
 			</div>
 
 			<div class="flex md:flex-row flex-col gap-4">
-				<div class="lg:h-120 lg:w-100 bg-zinc-800 lg:shrink-0 overflow-hidden rounded-2xl">
+				<div class="lg:h-120 lg:w-100 bg-zinc-800 lg:shrink-0 overflow-hidden rounded-2xl relative">
 					<img
 						src={getImageLink(data?.arcid!).href}
 						alt={data?.title}
 						class="size-full object-contain"
 					/>
+
+					{#if completePercentage !== '100.00'}
+						<div
+							class="absolute bottom-0 left-0 h-2 bg-red-500/80"
+							style={`width: ${completePercentage}%;`}
+						></div>
+					{/if}
 				</div>
 
 				<div class="space-y-4 w-full">
@@ -212,28 +246,51 @@
 								</span>
 
 								{#each value as v}
-									<span class="p-1.5 rounded-md bg-gray-800 text-xs">{v}</span>
+									<span class="p-1.5 rounded-md bg-zinc-800 text-gray-200 text-xs">{v}</span>
 								{/each}
 							</div>
 						{/each}
 					</div>
 
 					<div class="flex items-center gap-2">
-						<button
-							type="button"
-							onclick={getAllImage}
-							class="bg-red-700 px-4 py-3 text-sm rounded-lg active:scale-98 transition-transform"
-						>
-							Read from start
-						</button>
-
-						{#if data?.lastreadtime && data.progress > 1 && !(data.progress === data.pagecount)}
+						{#if data?.lastreadtime! < 1 || completePercentage === '100.00'}
 							<button
-								onclick={getAllImage}
-								class="px-4 py-3 rounded-lg bg-zinc-800 active:scale-98 transition-transform"
+								onclick={() => getAllImage()}
+								class="bg-red-700 px-4 py-2 text-sm rounded-lg active:scale-98 transition-transform"
 							>
-								Continue reading from {data.progress}
+								Start Reading
 							</button>
+						{:else}
+							<div class="flex items-center gap-2">
+								<button
+									onclick={() => getAllImage(true)}
+									class="bg-red-700 px-4 py-2 text-sm rounded-lg active:scale-98 transition-transform"
+								>
+									Continue
+								</button>
+
+								<button
+									aria-label="start from first page"
+									class="bg-zinc-800 h-full shrink-0 px-4 py-2 rounded-lg active:scale-98 transition-transform"
+									onclick={() => getAllImage()}
+								>
+									<svg
+										viewBox="0 0 24 24"
+										width="17"
+										height="17"
+										stroke="currentColor"
+										stroke-width="2"
+										fill="none"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									>
+										<title>Start from page 1</title>
+										<polyline points="1 4 1 10 7 10"></polyline><path
+											d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"
+										></path>
+									</svg>
+								</button>
+							</div>
 						{/if}
 					</div>
 				</div>
@@ -243,10 +300,5 @@
 </main>
 
 {#if page.state.readerModal}
-	<Preview
-		onClose={() => history.back()}
-		{start}
-		{images}
-		updateProgress={updateProgressDebounce}
-	/>
+	<Preview onClose={closePreviewModal} {start} {images} updateProgress={updateProgressDebounce} />
 {/if}

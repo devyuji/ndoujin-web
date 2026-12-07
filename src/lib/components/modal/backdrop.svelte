@@ -6,7 +6,7 @@
 	interface PropsType {
 		children: Snippet;
 		class?: string;
-		onClose: () => void;
+		onClose?: () => void;
 		onKeyPressedClose?: boolean;
 		triggerOverflowSetting?: boolean;
 	}
@@ -14,7 +14,7 @@
 	let {
 		children,
 		class: className,
-		onClose,
+		onClose = () => {},
 		onKeyPressedClose = true,
 		triggerOverflowSetting = true
 	}: PropsType = $props();

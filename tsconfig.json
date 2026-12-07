@@ -11,6 +11,6 @@
 		"strict": true,
 		"moduleResolution": "bundler"
 	},
-	"exclude": ["src/service-worker"],
+	"exclude": ["src/service-worker.js"],
 	"include": ["src", "vite.config.ts"]
 }

@@ -11,7 +11,7 @@
 		<nav class="ml-auto">
 			<ul class="flex gap-4 items-center">
 				<li>
-					<a href="/reader">reader</a>
+					<a href="/reader">cbz reader</a>
 				</li>
 				<li>
 					<a href="/lanraragi">lanraragi</a>
