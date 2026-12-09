@@ -216,7 +216,7 @@
 
 		<section
 			id="setup"
-			class="flex flex-col gap-5 rounded-lg border border-[#2a2825] bg-zinc-900 p-7"
+			class="flex flex-col gap-5 rounded-lg border border-[#2a2825] bg-zinc-900 p-4"
 		>
 			<div class="flex flex-col gap-1.5">
 				<h2 class="text-[22px] font-semibold tracking-tight">Before you connect</h2>

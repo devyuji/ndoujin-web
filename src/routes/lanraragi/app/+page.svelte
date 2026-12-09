@@ -11,7 +11,7 @@
 	let loading = $state(true);
 	let hasError = $state(false);
 	let data = $state<ArchiveMetadata[]>([]);
-	// let newAdded = $state<ArchiveMetadata[]>([]);
+	let inProgressData = $state<ArchiveMetadata[]>([]);
 	let inputValues = $state({
 		search: ''
 	});
@@ -68,7 +68,8 @@
 			const req = await fetch(url, options);
 			const res = await req.json();
 
-			createDataStructure(res.data, false);
+			data = res.data;
+			inProgressData = [];
 		} catch (err) {
 			console.error(err);
 
@@ -78,24 +79,45 @@
 		}
 	}
 
-	function createDataStructure(value: ArchiveMetadata[], shouldSort: boolean = true) {
-		if (shouldSort) {
-			value.sort((a, b) => {
-				return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' });
-			});
-		}
+	function createDataStructure(value: ArchiveMetadata[]) {
+		value.forEach((e) => {
+			if (e.lastreadtime < 1 || e.progress === e.pagecount) return;
+
+			inProgressData.push(e);
+		});
+
+		inProgressData.sort((a, b) => {
+			return b.lastreadtime - a.lastreadtime;
+		});
+
+		inProgressData = inProgressData.slice(0, 8);
+
+		value.sort((a, b) => {
+			return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' });
+		});
 
 		data = value;
 	}
+
+	function getProgressPercentage(value: number, total: number): number {
+		return (value / total) * 100;
+	}
 </script>
 
-{#snippet Card(value: ArchiveMetadata)}
+{#snippet Card(value: ArchiveMetadata, showProgress: boolean = false)}
 	<a
 		href={`/lanraragi/app/${value.arcid}`}
-		class="active:scale-98 h-70 transition-transform flex flex-col"
+		class="active:scale-98 h-70 p-4 rounded-lg transition-transform flex flex-col gap-2"
 	>
-		<div class="object-cover mt-auto overflow-hidden">
+		<div class="object-cover mt-auto h-full shrink-0 bg-zinc-800 overflow-hidden relative">
 			<ImagePreview image={new URL(`/api/archives/${value.arcid}/thumbnail`, config.baseUrl)} />
+
+			{#if showProgress}
+				<div
+					class="absolute bottom-0 left-0 right-0 h-1 rounded-2xl bg-red-500"
+					style={`width: ${getProgressPercentage(value.progress, value.pagecount)}%`}
+				></div>
+			{/if}
 		</div>
 
 		<div class="h-2 mt-auto">
@@ -123,17 +145,19 @@
 					/>
 				</form>
 
-				<!-- <div class="space-y-4">
-					<h2 class="text-lg font-semibold">New Added</h2>
-					<div class="grid grid-cols-2 sm:grid-cols-3 gap-6">
-						{#each newAdded as archive}
-							{@render Card(archive)}
-						{/each}
+				{#if inProgressData.length > 1}
+					<div class="space-y-4">
+						<h2 class="text-lg font-semibold">Continue reading</h2>
+						<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6">
+							{#each inProgressData as archive}
+								{@render Card(archive, true)}
+							{/each}
+						</div>
 					</div>
-				</div> -->
+				{/if}
 
 				<div class="space-y-4">
-					<h2 class="text-lg font-semibold">Doujin</h2>
+					<h2 class="text-lg font-semibold">All Series</h2>
 					<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6">
 						{#each data as archive}
 							{@render Card(archive)}
